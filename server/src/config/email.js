@@ -1,20 +1,16 @@
 // Fallback automático: 1) Brevo REST API (HTTPS - recomendado em produção), 2) SMTP local
 if (process.env.BREVO_API_KEY) {
-  console.log('📧 Usando Brevo API (HTTPS) para envio de emails');
-  module.exports = require('./email-brevo');
+  console.log("Usando Brevo API (HTTPS) para envio de emails");
+  module.exports = require("./email-brevo");
 } else {
-  console.log('📧 Usando SMTP local para envio de emails');
+  console.log("Usando SMTP local para envio de emails");
 
   const nodemailer = require("nodemailer");
 
-  /**
-   * Cria um transporter de email dinamicamente
-   * Segue o padrão do embala-fest que funciona em produção
-   * Evita problemas de timeout na inicialização do app
-   */
-  const createTransporter = () => {
-    console.log(`Criando transporter SMTP: ${process.env.SMTP_HOST}:${process.env.SMTP_PORT}`);
+  const getFrontendUrl = () =>
+    (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
 
+  const createTransporter = () => {
     return nodemailer.createTransport({
       host: process.env.SMTP_HOST || "smtp.gmail.com",
       port: Number(process.env.SMTP_PORT) || 587,
@@ -23,310 +19,170 @@ if (process.env.BREVO_API_KEY) {
         user: process.env.SMTP_USER,
         pass: process.env.SMTP_PASS,
       },
-      connectionTimeout: 10000, // 10 segundos para conectar
-      greetingTimeout: 10000, // 10 segundos para greeting
-      socketTimeout: 30000, // 30 segundos para socket (aumentado)
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 30000,
     });
   };
 
-  // Função para enviar email de reset de senha
-  const sendPasswordResetEmail = async (email, resetToken) => {
-    const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/redefinir-senha/${resetToken}`;
+  const buildLayout = ({ eyebrow, title, bodyHtml, frontendUrl }) => `
+  <!DOCTYPE html>
+  <html lang="pt-BR">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    </head>
+    <body style="margin:0;padding:28px 16px;background-color:#09090b;font-family:Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#e4e4e7;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background-color:#111114;border:1px solid #232329;border-top:2px solid #dc2626;border-radius:14px;overflow:hidden;">
+        <tr>
+          <td style="padding:26px 28px 20px 28px;border-bottom:1px solid #1e1e24;">
+            <table role="presentation" cellspacing="0" cellpadding="0">
+              <tr>
+                <td style="vertical-align:middle;padding-right:10px;">
+                  <img src="${frontendUrl}/images/logos/icon.png" alt="Onde Tá Passando?" width="28" height="28" style="display:block;border-radius:6px;" />
+                </td>
+                <td style="vertical-align:middle;">
+                  <span style="font-family:Inter,Arial,sans-serif;font-size:19px;font-weight:800;letter-spacing:1px;color:#ffffff;line-height:1;">
+                    ONDE TÁ <span style="color:#dc2626;">PASSANDO?</span>
+                  </span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px;">
+            <p style="margin:0 0 8px 0;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#dc2626;">
+              ${eyebrow}
+            </p>
+            <h2 style="margin:0 0 14px 0;font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.02em;line-height:1.25;">
+              ${title}
+            </h2>
+            ${bodyHtml}
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:18px 28px;border-top:1px solid #1e1e24;background-color:#0d0d10;">
+            <p style="margin:0;font-size:11px;color:#52525b;line-height:1.6;">
+              Onde Tá Passando? &bull; Descubra onde assistir filmes e séries no Brasil.<br />
+              E-mail automático &bull; Dúvidas: <span style="color:#71717a;">ondetapassando@gmail.com</span>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </body>
+  </html>
+  `;
 
-    const mailOptions = {
-      from: `"Onde Tá Passando?" <${process.env.SMTP_USER}>`,
-      to: email,
-      subject: "Redefinição de Senha - Onde Tá Passando?",
-      html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            body {
-              font-family: Arial, sans-serif;
-              line-height: 1.6;
-              color: #333;
-              max-width: 600px;
-              margin: 0 auto;
-              padding: 20px;
-            }
-            .container {
-              background-color: #1a1a1a;
-              border-radius: 10px;
-              padding: 30px;
-              color: #fff;
-            }
-            .header {
-              text-align: center;
-              margin-bottom: 30px;
-            }
-            .logo {
-              color: #ef4444;
-              font-size: 24px;
-              font-weight: bold;
-              margin-bottom: 10px;
-            }
-            .content {
-              background-color: #2a2a2a;
-              padding: 20px;
-              border-radius: 8px;
-              margin: 20px 0;
-            }
-            .button {
-              display: inline-block;
-              padding: 12px 30px;
-              background-color: #ef4444;
-              color: #fff;
-              text-decoration: none;
-              border-radius: 5px;
-              margin: 20px 0;
-              font-weight: bold;
-            }
-            .button:hover {
-              background-color: #dc2626;
-            }
-            .footer {
-              text-align: center;
-              margin-top: 30px;
-              font-size: 12px;
-              color: #888;
-            }
-            .warning {
-              background-color: #3a3a3a;
-              padding: 15px;
-              border-left: 4px solid #ef4444;
-              margin: 20px 0;
-              border-radius: 4px;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <div class="logo">🎬 Onde Tá Passando?</div>
-            </div>
-            
-            <div class="content">
-              <h2 style="color: #ef4444; margin-top: 0;">Redefinição de Senha</h2>
-              
-              <p>Olá!</p>
-              
-              <p>Recebemos uma solicitação para redefinir a senha da sua conta no <strong>Onde Tá Passando?</strong>.</p>
-              
-              <p>Clique no botão abaixo para criar uma nova senha:</p>
-              
-              <div style="text-align: center;">
-                <a href="${resetUrl}" class="button">Redefinir Senha</a>
-              </div>
-              
-              <p>Ou copie e cole este link no seu navegador:</p>
-              <p style="word-break: break-all; color: #888; font-size: 12px;">${resetUrl}</p>
-              
-              <div class="warning">
-                <strong>⚠️ Importante:</strong>
-                <ul style="margin: 10px 0; padding-left: 20px;">
-                  <li>Este link expira em <strong>10 minutos</strong></li>
-                  <li>Se você não solicitou esta redefinição, ignore este email</li>
-                  <li>Nunca compartilhe este link com outras pessoas</li>
-                </ul>
-              </div>
-            </div>
-            
-            <div class="footer">
-              <p>Este é um email automático, por favor não responda.</p>
-              <p>&copy; ${new Date().getFullYear()} Onde Tá Passando? - Todos os direitos reservados.</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
-      text: `
-      Redefinição de Senha - Onde Tá Passando?
-      
-      Olá!
-      
-      Recebemos uma solicitação para redefinir a senha da sua conta.
-      
-      Clique no link abaixo para criar uma nova senha:
-      ${resetUrl}
-      
-      Este link expira em 10 minutos.
-      
-      Se você não solicitou esta redefinição, ignore este email.
-      
-      Este é um email automático, por favor não responda.
-    `,
-    };
+  const sendPasswordResetEmail = async (email, resetToken) => {
+    const frontendUrl = getFrontendUrl();
+    const resetUrl = `${frontendUrl}/redefinir-senha/${resetToken}`;
+
+    const bodyHtml = `
+      <p style="margin:0 0 24px 0;font-size:14px;line-height:1.65;color:#a1a1aa;">
+        Recebemos uma solicitação para criar uma nova senha na sua conta. Clique no botão abaixo para continuar.
+      </p>
+      <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+        <tr>
+          <td>
+            <a href="${resetUrl}" style="display:inline-block;padding:12px 26px;background-color:#ffffff;color:#09090b;text-decoration:none;border-radius:9999px;font-size:13px;font-weight:700;letter-spacing:-0.01em;">
+              Criar nova senha &rarr;
+            </a>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:0 0 18px 0;font-size:12px;line-height:1.6;color:#71717a;">
+        Por segurança, este link é válido por <strong style="color:#d4d4d8;">10 minutos</strong>. Se você não fez esta solicitação, ignore este e-mail — sua senha atual continua intacta.
+      </p>
+      <div style="background-color:#0b0b0e;border:1px solid #1f1f25;border-radius:8px;padding:12px 14px;">
+        <p style="margin:0 0 4px 0;font-size:11px;color:#71717a;">Problemas com o botão? Copie o link abaixo:</p>
+        <p style="margin:0;font-size:11px;color:#a1a1aa;word-break:break-all;font-family:monospace;">
+          <a href="${resetUrl}" style="color:#a1a1aa;text-decoration:none;">${resetUrl}</a>
+        </p>
+      </div>
+    `;
 
     try {
-      // Criar transporter dinamicamente (padrão embala-fest)
       const transporter = createTransporter();
-
-      // Enviar email
-      const info = await transporter.sendMail(mailOptions);
-
-      console.log(`Email de reset de senha enviado: ${info.messageId}`);
+      const info = await transporter.sendMail({
+        from: `"Onde Tá Passando?" <${process.env.SMTP_USER}>`,
+        to: email,
+        subject: "Redefinição de Senha - Onde Tá Passando?",
+        html: buildLayout({
+          eyebrow: "Segurança da conta",
+          title: "Redefina sua senha",
+          bodyHtml,
+          frontendUrl,
+        }),
+        text: `Redefinição de Senha - Onde Tá Passando?\n\nAcesse: ${resetUrl}\n\nVálido por 10 minutos.`,
+      });
+      console.log(`Email de reset enviado: ${info.messageId}`);
       return true;
     } catch (error) {
-      console.error("Erro ao enviar email:", error);
-      throw error;
+      console.error("Erro ao enviar email de reset:", error);
+      throw new Error("Erro ao enviar email de redefinição");
     }
   };
 
-  // Função para enviar email de boas-vindas
   const sendWelcomeEmail = async (email, name) => {
-    const mailOptions = {
-      from: `"Onde Tá Passando?" <${process.env.SMTP_USER}>`,
-      to: email,
-      subject: "Bem-vindo ao Onde Tá Passando? 🎬",
-      html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            body {
-              font-family: Arial, sans-serif;
-              line-height: 1.6;
-              color: #333;
-              max-width: 600px;
-              margin: 0 auto;
-              padding: 20px;
-            }
-            .container {
-              background-color: #1a1a1a;
-              border-radius: 10px;
-              padding: 30px;
-              color: #fff;
-            }
-            .header {
-              text-align: center;
-              margin-bottom: 30px;
-            }
-            .logo {
-              color: #ef4444;
-              font-size: 24px;
-              font-weight: bold;
-              margin-bottom: 10px;
-            }
-            .content {
-              background-color: #2a2a2a;
-              padding: 20px;
-              border-radius: 8px;
-              margin: 20px 0;
-            }
-            .button {
-              display: inline-block;
-              padding: 12px 30px;
-              background-color: #ef4444;
-              color: #fff;
-              text-decoration: none;
-              border-radius: 5px;
-              margin: 20px 0;
-              font-weight: bold;
-            }
-            .button:hover {
-              background-color: #dc2626;
-            }
-            .footer {
-              text-align: center;
-              margin-top: 30px;
-              font-size: 12px;
-              color: #888;
-            }
-            .features {
-              background-color: #3a3a3a;
-              padding: 15px;
-              border-radius: 4px;
-              margin: 20px 0;
-            }
-            .features ul {
-              margin: 10px 0;
-              padding-left: 20px;
-            }
-            .features li {
-              margin: 8px 0;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <div class="logo">🎬 Onde Tá Passando?</div>
-            </div>
-            
-            <div class="content">
-              <h2 style="color: #ef4444; margin-top: 0;">Bem-vindo, ${name}!</h2>
-              
-              <p>Ficamos muito felizes em ter você conosco! 🎉</p>
-              
-              <p>Sua conta foi criada com sucesso no <strong>Onde Tá Passando?</strong>, a plataforma que te ajuda a descobrir onde assistir seus filmes e séries favoritos.</p>
-              
-              <div class="features">
-                <h3 style="color: #ef4444; margin-top: 0;">O que você pode fazer:</h3>
-                <ul>
-                  <li>🔍 Descobrir onde seus filmes e séries estão disponíveis</li>
-                  <li>❤️ Salvar seus favoritos</li>
-                  <li>📝 Criar listas personalizadas</li>
-                  <li>🎯 Receber recomendações personalizadas</li>
-                  <li>💬 Conversar com nossa assistente sobre filmes</li>
-                </ul>
-              </div>
-              
-              <div style="text-align: center;">
-                <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}" class="button">Começar a Explorar</a>
-              </div>
-              
-              <p style="margin-top: 20px; color: #888; font-size: 14px;">
-                Se você tiver alguma dúvida ou precisar de ajuda, estamos aqui para você!
-              </p>
-            </div>
-            
-            <div class="footer">
-              <p>Este é um email automático, por favor não responda.</p>
-              <p>&copy; ${new Date().getFullYear()} Onde Tá Passando? - Todos os direitos reservados.</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
-      text: `
-      Bem-vindo ao Onde Tá Passando? 🎬
-      
-      Olá, ${name}!
-      
-      Ficamos muito felizes em ter você conosco!
-      
-      Sua conta foi criada com sucesso no Onde Tá Passando?, a plataforma que te ajuda a descobrir onde assistir seus filmes e séries favoritos.
-      
-      O que você pode fazer:
-      - Descobrir onde seus filmes e séries estão disponíveis
-      - Salvar seus favoritos
-      - Criar listas personalizadas
-      - Receber recomendações personalizadas
-      - Conversar com nossa assistente sobre filmes
-      
-      Acesse: ${process.env.FRONTEND_URL || "http://localhost:3000"}
-      
-      Se você tiver alguma dúvida ou precisar de ajuda, estamos aqui para você!
-      
-      Este é um email automático, por favor não responda.
-    `,
-    };
+    const frontendUrl = getFrontendUrl();
+
+    const bodyHtml = `
+      <p style="margin:0 0 22px 0;font-size:14px;line-height:1.65;color:#a1a1aa;">
+        Sua conta está pronta. Agora você pode organizar tudo o que assiste e descobrir onde cada título está disponível nos streamings do Brasil.
+      </p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 26px 0;border-top:1px solid #1f1f25;">
+        <tr>
+          <td style="padding:12px 0;border-bottom:1px solid #1f1f25;">
+            <span style="font-size:11px;font-weight:700;color:#dc2626;margin-right:8px;">01</span>
+            <span style="font-size:13px;color:#e4e4e7;font-weight:600;">Listas pessoais</span>
+            <span style="display:block;font-size:12px;color:#71717a;margin-top:2px;padding-left:24px;">Salve filmes e séries em Favoritos, Quero Ver e Assistidos.</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:12px 0;border-bottom:1px solid #1f1f25;">
+            <span style="font-size:11px;font-weight:700;color:#dc2626;margin-right:8px;">02</span>
+            <span style="font-size:13px;color:#e4e4e7;font-weight:600;">Sintonia</span>
+            <span style="display:block;font-size:12px;color:#71717a;margin-top:2px;padding-left:24px;">Encontre novas obras com o mesmo clima dos títulos que você ama.</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:12px 0;border-bottom:1px solid #1f1f25;">
+            <span style="font-size:11px;font-weight:700;color:#dc2626;margin-right:8px;">03</span>
+            <span style="font-size:13px;color:#e4e4e7;font-weight:600;">Assistente Murphy</span>
+            <span style="display:block;font-size:12px;color:#71717a;margin-top:2px;padding-left:24px;">Tire dúvidas e peça recomendações direto na página de cada obra.</span>
+          </td>
+        </tr>
+      </table>
+      <table role="presentation" cellspacing="0" cellpadding="0">
+        <tr>
+          <td>
+            <a href="${frontendUrl}" style="display:inline-block;padding:12px 26px;background-color:#ffffff;color:#09090b;text-decoration:none;border-radius:9999px;font-size:13px;font-weight:700;">
+              Explorar catálogo &rarr;
+            </a>
+          </td>
+        </tr>
+      </table>
+    `;
 
     try {
-      // Criar transporter dinamicamente (padrão embala-fest)
       const transporter = createTransporter();
-
-      // Enviar email
-      const info = await transporter.sendMail(mailOptions);
-
+      const info = await transporter.sendMail({
+        from: `"Onde Tá Passando?" <${process.env.SMTP_USER}>`,
+        to: email,
+        subject: "Bem-vindo ao Onde Tá Passando?",
+        html: buildLayout({
+          eyebrow: "Conta criada",
+          title: `Bem-vindo, ${name}.`,
+          bodyHtml,
+          frontendUrl,
+        }),
+        text: `Bem-vindo ao Onde Tá Passando?, ${name}.\n\nAcesse: ${frontendUrl}`,
+      });
       console.log(`Email de boas-vindas enviado: ${info.messageId}`);
       return true;
     } catch (error) {
       console.error("Erro ao enviar email de boas-vindas:", error);
-      // Não lançar erro para não quebrar o cadastro se o email falhar
       return false;
     }
   };
