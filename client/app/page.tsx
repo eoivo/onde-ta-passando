@@ -17,6 +17,8 @@ import {
   getMultipleCollections,
 } from "@/services/collections-api";
 
+export const revalidate = 3600; // Cache ISR de 1 hora no CDN (evita rodar SSR/88 fetches a cada acesso)
+
 export default async function Home() {
   // 1. Buscas base (Tendências, Status e Coleções) - Agora em dobro!
   const [

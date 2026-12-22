@@ -34,7 +34,7 @@ import MovieCard from "@/components/MovieCard";
 import { notFound } from "next/navigation";
 
 export const dynamicParams = true;
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 // ---------------------------------------------------------------------------
 // Helpers

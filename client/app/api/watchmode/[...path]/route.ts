@@ -4,10 +4,32 @@ import { NextRequest, NextResponse } from "next/server";
 const WATCHMODE_API_KEY = process.env.WATCHMODE_API_KEY || "";
 const WATCHMODE_BASE_URL = "https://api.watchmode.com/v1";
 
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+};
+
+function isSameOriginRequest(request: NextRequest): boolean {
+  if (process.env.NODE_ENV !== "production") return true;
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site") {
+    return false;
+  }
+  const referer = request.headers.get("referer");
+  const host = request.headers.get("host");
+  if (referer && host && !referer.includes(host)) {
+    return false;
+  }
+  return true;
+}
+
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json([], { status: 403 });
+  }
+
   const resolvedParams = await params;
   const watchmodePath = "/" + resolvedParams.path.join("/");
   const searchParams = request.nextUrl.searchParams;
@@ -27,7 +49,7 @@ export async function GET(
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+    return NextResponse.json(data, { headers: CACHE_HEADERS });
   } catch (error) {
     console.error("Watchmode Proxy error:", error);
     return NextResponse.json([], { status: 500 });

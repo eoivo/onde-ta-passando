@@ -11,6 +11,9 @@ export default function robots(): MetadataRoute.Robots {
     "/cadastro",
     "/recuperar-senha",
     "/redefinir-senha",
+    "/busca",
+    "/pessoa/",
+    "/*?*", // Evita bots varrendo combinações infinitas de paginação e filtros (?page=&genre=&provider=)
   ];
 
   return {
@@ -20,18 +23,24 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: disallowed,
       },
-      // Libera explicitamente buscadores de IA (GEO / AI Search) para as páginas públicas do catálogo
+      // Bloqueia crawlers de scraping/treinamento agressivos que estouram Functions e Bandwidth
       {
         userAgent: [
           "GPTBot",
-          "OAI-SearchBot",
-          "ChatGPT-User",
           "ClaudeBot",
-          "PerplexityBot",
-          "Google-Extended",
+          "anthropic-ai",
+          "Bytespider",
+          "CCBot",
+          "Meta-ExternalAgent",
+          "Amazonbot",
+          "Applebot-Extended",
+          "PetalBot",
+          "AhrefsBot",
+          "SemrushBot",
+          "MJ12bot",
+          "DotBot",
         ],
-        allow: "/",
-        disallow: disallowed,
+        disallow: "/",
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

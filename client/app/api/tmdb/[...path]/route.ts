@@ -5,10 +5,32 @@ import { NextRequest, NextResponse } from "next/server";
 const TMDB_BEARER_TOKEN = process.env.TMDB_API_KEY || "";
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+};
+
+function isSameOriginRequest(request: NextRequest): boolean {
+  if (process.env.NODE_ENV !== "production") return true;
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site") {
+    return false;
+  }
+  const referer = request.headers.get("referer");
+  const host = request.headers.get("host");
+  if (referer && host && !referer.includes(host)) {
+    return false;
+  }
+  return true;
+}
+
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Forbidden", results: [] }, { status: 403 });
+  }
+
   const resolvedParams = await params;
   const tmdbPath = "/" + resolvedParams.path.join("/");
   const searchParams = request.nextUrl.searchParams;
@@ -32,9 +54,10 @@ export async function GET(
     });
 
     if (response.status === 404) {
-      // 404 é normal no TMDB — significa que o recurso não tem dados (ex: filme sem trailer)
-      // Retornar 200 com resultados vazios para não poluir o console do browser
-      return NextResponse.json({ results: [] }, { status: 200 });
+      return NextResponse.json(
+        { results: [] },
+        { status: 200, headers: CACHE_HEADERS }
+      );
     }
 
     if (!response.ok) {
@@ -45,7 +68,7 @@ export async function GET(
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+    return NextResponse.json(data, { headers: CACHE_HEADERS });
   } catch (error) {
     console.error("TMDB Proxy error:", error);
     return NextResponse.json(

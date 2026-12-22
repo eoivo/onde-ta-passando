@@ -60,7 +60,7 @@ export default function MovieCard({ movie, priority = false }: MovieCardProps) {
   if (!posterPath && !backdropPath) return null;
 
   const imageUrl = posterPath
-    ? `https://image.tmdb.org/t/p/w500${posterPath}`
+    ? `https://image.tmdb.org/t/p/w342${posterPath}`
     : `https://image.tmdb.org/t/p/w500${backdropPath}`;
 
   const handleNavigateToDetails = (e: React.MouseEvent) => {

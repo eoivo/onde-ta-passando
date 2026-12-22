@@ -24,7 +24,7 @@ import SintonizeButton from "@/components/SintonizeButton";
 import AgeRatingBadge, { extractBrazilianRating } from "@/components/AgeRatingBadge";
 
 export const dynamicParams = true;
-export const revalidate = 0;
+export const revalidate = 86400; // Cache ISR de 24h no CDN
 
 export async function generateMetadata({
   params,

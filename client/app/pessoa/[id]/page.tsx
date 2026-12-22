@@ -9,7 +9,7 @@ import PersonBiography from "@/components/PersonBiography";
 import PersonFilmography from "@/components/PersonFilmography";
 
 export const dynamicParams = true;
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const DEPARTMENTS: Record<string, string> = {
   Acting: "Atuação",
