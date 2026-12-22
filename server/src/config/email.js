@@ -1,10 +1,7 @@
-// Fallback automático: 1) Brevo REST API (HTTPS - recomendado no Render), 2) SendGrid, 3) SMTP local
+// Fallback automático: 1) Brevo REST API (HTTPS - recomendado em produção), 2) SMTP local
 if (process.env.BREVO_API_KEY) {
   console.log('📧 Usando Brevo API (HTTPS) para envio de emails');
   module.exports = require('./email-brevo');
-} else if (process.env.USE_SENDGRID === 'true') {
-  console.log('📧 Usando SendGrid para envio de emails');
-  module.exports = require('./email-sendgrid');
 } else {
   console.log('📧 Usando SMTP local para envio de emails');
 
