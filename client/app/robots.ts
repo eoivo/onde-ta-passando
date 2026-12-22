@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://onde-ta-passando.netlify.app";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://onde-ta-passando.vercel.app";
 
 export default function robots(): MetadataRoute.Robots {
   const disallowed = [

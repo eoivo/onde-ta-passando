@@ -2,6 +2,7 @@ tmp/
 LINKEDIN_POST.md
 node_modules/
 dist/
+.vercel
 .DS_Store
 
 # Bloqueia todos os .env reais

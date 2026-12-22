@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getTrending } from "@/services/tmdb-api";
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://onde-ta-passando.netlify.app";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://onde-ta-passando.vercel.app";
 
 export const revalidate = 86400; // Revalida o sitemap a cada 24h
 
