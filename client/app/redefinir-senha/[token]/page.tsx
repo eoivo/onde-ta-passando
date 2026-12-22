@@ -63,11 +63,6 @@ export default function ResetPasswordPage() {
       await resetPassword(token, password);
       setIsSuccess(true);
       toast.success("Senha redefinida com sucesso!");
-      
-      // Redirecionar após 2 segundos
-      setTimeout(() => {
-        router.push("/login");
-      }, 2000);
     } catch (err: any) {
       setError(err.message || "Erro ao redefinir senha. O token pode ter expirado.");
       toast.error(err.message || "Erro ao redefinir senha");
@@ -263,9 +258,9 @@ export default function ResetPasswordPage() {
               <h2 className="text-2xl font-semibold text-white mb-2">
                 Senha redefinida!
               </h2>
-              <p className="text-neutral-500 text-[15px]">
-                Sua segurança foi atualizada com sucesso. <br/>
-                Você será redirecionado para o login.
+              <p className="text-neutral-400 text-[15px]">
+                Sua senha foi atualizada com sucesso. <br />
+                Você já pode acessar sua conta.
               </p>
             </div>
             <Button
