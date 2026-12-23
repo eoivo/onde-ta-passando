@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Play } from "lucide-react";
+import { Play, Clapperboard } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import TrailerModal from "./TrailerModal";
 
@@ -9,7 +10,7 @@ interface VideoPlayerProps {
   videos: any[];
   onTrailerStateChange?: (isOpen: boolean) => void;
   btnWidth?: string;
-  variant?: "default" | "capsule-quiet";
+  variant?: "default" | "capsule-quiet" | "adaptive";
 }
 
 export default function VideoPlayer({
@@ -18,6 +19,7 @@ export default function VideoPlayer({
   btnWidth = "md:w-[170px]",
   variant = "default",
 }: VideoPlayerProps) {
+  const { isAuthenticated, isAdmin } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
 
@@ -46,9 +48,23 @@ export default function VideoPlayer({
 
   if (!trailer) return null;
 
+  // "adaptive": vira botão de ícone secundário quando existe o CTA "Assistir" (admin);
+  // para os demais usuários, o trailer continua sendo a ação principal.
+  const asIcon = variant === "adaptive" && isAuthenticated && isAdmin;
+
   return (
     <>
-      {variant === "capsule-quiet" ? (
+      {asIcon ? (
+        <button
+          type="button"
+          onClick={handlePlay}
+          title="Assistir trailer"
+          aria-label="Assistir trailer"
+          className="h-12 w-12 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 backdrop-blur-md text-white inline-flex items-center justify-center transition-colors duration-200 cursor-pointer"
+        >
+          <Clapperboard className="h-5 w-5" />
+        </button>
+      ) : variant === "capsule-quiet" ? (
         <button
           type="button"
           onClick={handlePlay}

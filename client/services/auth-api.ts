@@ -2,6 +2,7 @@ export interface UserData {
   id: string;
   name: string;
   email: string;
+  role?: "user" | "admin";
 }
 
 export interface AuthResponse {
@@ -21,6 +22,7 @@ export interface ProfileData {
   _id: string;
   name: string;
   email: string;
+  role?: "user" | "admin";
   profileImage?: {
     public_id: string;
     url: string;
@@ -330,4 +332,4 @@ export const changePassword = async (
   });
 
   return data;
-};
+};

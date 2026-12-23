@@ -16,6 +16,7 @@ interface AuthContextType {
   profile: ProfileData | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isAdmin: boolean;
   login: (email: string, password: string) => Promise<AuthResponse>;
   register: (
     name: string,
@@ -60,6 +61,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             id: userProfile._id,
             name: userProfile.name,
             email: userProfile.email,
+            role: userProfile.role || "user",
           });
         }
       } catch (error) {
@@ -168,11 +170,15 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   };
 
+  const isAdmin =
+    user?.role === "admin" || profile?.role === "admin";
+
   const value = {
     user,
     profile,
     isLoading,
     isAuthenticated: !!user,
+    isAdmin,
     login,
     register,
     logout,
