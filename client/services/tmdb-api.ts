@@ -260,6 +260,10 @@ export async function getTvCredits(tvId: string) {
   return await fetchFromTMDB(`/tv/${tvId}/credits`);
 }
 
+export async function getTvSeasonDetails(tvId: string, seasonNumber: number) {
+  return await fetchFromTMDB(`/tv/${tvId}/season/${seasonNumber}`);
+}
+
 export async function getMovieVideos(movieId: string) {
   let data = await fetchFromTMDB(`/movie/${movieId}/videos`, {
     language: "pt-BR",

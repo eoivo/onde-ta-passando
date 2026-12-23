@@ -22,6 +22,7 @@ import { MovieContext } from "@/services/gemini-api";
 import type { Metadata } from "next";
 import SintonizeButton from "@/components/SintonizeButton";
 import AgeRatingBadge, { extractBrazilianRating } from "@/components/AgeRatingBadge";
+import WatchButton from "@/components/WatchButton";
 
 export const dynamicParams = true;
 export const revalidate = 86400; // Cache ISR de 24h no CDN
@@ -284,9 +285,13 @@ export default async function MoviePage({
             </p>
 
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center">
-              {videos.length > 0 && (
-                <VideoPlayer videos={videos} btnWidth="sm:w-auto" />
-              )}
+              <div className="flex items-center gap-3 w-full sm:w-auto">
+                <WatchButton mediaType="movie" mediaId={id} />
+
+                {videos.length > 0 && (
+                  <VideoPlayer videos={videos} btnWidth="sm:w-auto" variant="adaptive" />
+                )}
+              </div>
 
               {/* Chat Bot */}
               <MovieChatBot movieContext={movieContext} />

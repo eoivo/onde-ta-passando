@@ -25,6 +25,11 @@ const UserSchema = new mongoose.Schema({
     minlength: [8, "Senha deve ter no mínimo 8 caracteres"],
     select: false,
   },
+  role: {
+    type: String,
+    enum: ["user", "admin"],
+    default: "user",
+  },
   profileImage: {
     public_id: {
       type: String,
