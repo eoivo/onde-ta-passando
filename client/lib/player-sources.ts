@@ -8,11 +8,40 @@ export interface PlayerSource {
 
 interface ResolveSourcesParams {
   mediaType: "movie" | "tv";
-  mediaId: string;
+  mediaId: string; // ID do TMDB
   season?: number;
   episode?: number;
   videos?: any[];
 }
+
+interface EmbedProvider {
+  id: string;
+  label: string;
+  movieUrl: (id: string) => string;
+  tvUrl: (id: string, season: number, episode: number) => string;
+}
+
+// Todos os provedores abaixo usam o ID do TMDB.
+const PROVIDERS: EmbedProvider[] = [
+  {
+    id: "player-1",
+    label: "Player 1",
+    movieUrl: (id) => `https://player-1.invalid/filme/${id}`,
+    tvUrl: (id, s, e) => `https://player-1.invalid/serie/${id}/${s}/${e}`,
+  },
+  {
+    id: "player-2",
+    label: "Player 2",
+    movieUrl: (id) => `https://player-2.invalid/filme/${id}`,
+    tvUrl: (id, s, e) => `https://player-2.invalid/serie/${id}/${s}/${e}`,
+  },
+  {
+    id: "player-3",
+    label: "Player 3",
+    movieUrl: (id) => `https://player-3.invalid/filme/${id}`,
+    tvUrl: (id, s, e) => `https://player-3.invalid/serie/${id}/${s}/${e}`,
+  },
+];
 
 export function resolveAuthorizedSources({
   mediaType,
@@ -20,21 +49,14 @@ export function resolveAuthorizedSources({
   season = 1,
   episode = 1,
 }: ResolveSourcesParams): PlayerSource[] {
-  const url =
-    mediaType === "movie"
-      ? `https://player-1.invalid/filme/${mediaId}`
-      : `https://player-1.invalid/serie/${mediaId}/${season}/${episode}`;
-
-  return [
-    {
-      id: "player-1",
-      label: "Player 1",
-      description:
-        mediaType === "tv"
-          ? `Embed Player 1 (T${season} · E${String(episode).padStart(2, "0")})`
-          : "Embed Player 1",
-      type: "iframe",
-      url,
-    },
-  ];
+  return PROVIDERS.map((p) => ({
+    id: p.id,
+    label: p.label,
+    description:
+      mediaType === "tv"
+        ? `Embed ${p.label} (T${season} · E${String(episode).padStart(2, "0")})`
+        : `Embed ${p.label}`,
+    type: "iframe" as const,
+    url: mediaType === "movie" ? p.movieUrl(mediaId) : p.tvUrl(mediaId, season, episode),
+  }));
 }

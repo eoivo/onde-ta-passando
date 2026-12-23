@@ -74,6 +74,7 @@ export default function WatchPlayer({
   const [episodes, setEpisodes] = useState<EpisodeItem[]>([]);
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
   const [started, setStarted] = useState(false);
+  const [sourceId, setSourceId] = useState<string>(searchParams.get("s") || "");
 
   // Acesso restrito: redireciona quem não for admin de volta para a obra
   useEffect(() => {
@@ -105,14 +106,15 @@ export default function WatchPlayer({
   // Mantém t/e na URL (link compartilhável de episódio)
   useEffect(() => {
     if (!isTv) return;
-    const url = `/assistir/serie/${mediaId}?t=${season}&e=${episode}`;
+    const url = `/assistir/serie/${mediaId}?t=${season}&e=${episode}${sourceId ? `&s=${sourceId}` : ""}`;
     window.history.replaceState(null, "", url);
-  }, [isTv, mediaId, season, episode]);
+  }, [isTv, mediaId, season, episode, sourceId]);
 
-  const source = useMemo(
-    () => resolveAuthorizedSources({ mediaType, mediaId, season, episode })[0],
+  const sources = useMemo(
+    () => resolveAuthorizedSources({ mediaType, mediaId, season, episode }),
     [mediaType, mediaId, season, episode]
   );
+  const source = sources.find((s) => s.id === sourceId) || sources[0];
 
   if (isLoading || !isAuthenticated || !isAdmin) {
     return (
@@ -211,12 +213,37 @@ export default function WatchPlayer({
                   key={source.url}
                   src={source.url}
                   title={title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
+                  allow="autoplay *; encrypted-media *; picture-in-picture *; fullscreen *; clipboard-write *; accelerometer *; gyroscope *; web-share *"
                   allowFullScreen
                   className="w-full h-full border-0"
                 />
               )}
             </div>
+
+            {sources.length > 1 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-500 mr-1">
+                  Fonte
+                </span>
+                {sources.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setSourceId(s.id);
+                      setStarted(true);
+                    }}
+                    className={`h-8 px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer leading-none ${
+                      source.id === s.id
+                        ? "bg-white text-black"
+                        : "bg-white/[0.04] border border-white/10 text-neutral-300 hover:text-white hover:bg-white/[0.08]"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="mt-5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="min-w-0">
