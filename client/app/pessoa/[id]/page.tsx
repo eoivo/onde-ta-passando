@@ -11,6 +11,10 @@ import PersonFilmography from "@/components/PersonFilmography";
 export const dynamicParams = true;
 export const revalidate = 86400;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 const DEPARTMENTS: Record<string, string> = {
   Acting: "Atuação",
   Directing: "Direção",

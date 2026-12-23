@@ -26,6 +26,10 @@ import AgeRatingBadge, { extractBrazilianRating } from "@/components/AgeRatingBa
 export const dynamicParams = true;
 export const revalidate = 86400; // Cache ISR de 24h no CDN
 
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {
