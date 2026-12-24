@@ -85,7 +85,7 @@ export const metadata: Metadata = {
     icon: [
       { url: "/images/logos/icon.png", type: "image/png" },
     ],
-    apple: "/images/logos/icon.png",
+    apple: "/images/logos/apple-icon.png",
     shortcut: "/images/logos/icon.png",
   },
 };
