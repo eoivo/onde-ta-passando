@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://onde-ta-passando.netlify.app/">Live Demo</a> ·
+  <a href="https://onde-ta-passando.vercel.app/">Live Demo</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#security">Security</a>
 </p>
@@ -35,7 +35,7 @@
 
 **Onde Tá Passando?** is a full-stack streaming discovery platform built with Next.js 15 and Node.js. It connects to the TMDB API for movie and TV show metadata, Watchmode for real-time streaming availability, and Google Gemini for an AI-powered cinema companion named Murphy.
 
-**Live:** [onde-ta-passando.netlify.app](https://onde-ta-passando.netlify.app/)
+**Live:** [onde-ta-passando.vercel.app](https://onde-ta-passando.vercel.app/)
 
 ---
 
@@ -90,7 +90,7 @@
 ## Architecture
 
 ```
-client/                         # Next.js — deployed on Netlify
+client/                         # Next.js — deployed on Vercel
   app/api/tmdb/[...path]/       # TMDB proxy route (key server-side only)
   app/api/watchmode/[...path]/  # Watchmode proxy route (key server-side only)
   services/                     # API service layer (tmdb, watchmode, auth)
@@ -215,14 +215,15 @@ Helmet.js is applied globally on the Express server, providing `X-Frame-Options`
 
 ## Deploy
 
-### Frontend (Netlify)
+### Frontend (Vercel)
 
 | Setting | Value |
 |---|---|
+| Root directory | `client` |
 | Build command | `next build` |
-| Publish directory | `.next` |
+| Output directory | `.next` |
 
-Set the [frontend environment variables](#frontend-clientenvlocal) in the Netlify dashboard. Do **not** use the `NEXT_PUBLIC_` prefix for `TMDB_API_KEY` or `WATCHMODE_API_KEY`.
+Set the [frontend environment variables](#frontend-clientenvlocal) in the Vercel dashboard. Do **not** use the `NEXT_PUBLIC_` prefix for `TMDB_API_KEY` or `WATCHMODE_API_KEY`.
 
 ### Backend (Render)
 

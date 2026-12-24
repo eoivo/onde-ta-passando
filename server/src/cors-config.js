@@ -2,7 +2,6 @@ const allowedOrigins = Array.from(
   new Set(
     [
       "https://onde-ta-passando.vercel.app",
-      "https://onde-ta-passando.netlify.app",
       process.env.FRONTEND_URL,
     ].filter(Boolean)
   )
