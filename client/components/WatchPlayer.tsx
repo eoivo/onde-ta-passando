@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getTvSeasonDetails } from "@/services/tmdb-api";
-import { resolveAuthorizedSources } from "@/lib/player-sources";
+import type { PlayerSource } from "@/lib/player-sources";
 
 interface SeasonSummary {
   id: number;
@@ -110,11 +110,42 @@ export default function WatchPlayer({
     window.history.replaceState(null, "", url);
   }, [isTv, mediaId, season, episode, sourceId]);
 
-  const sources = useMemo(
-    () => resolveAuthorizedSources({ mediaType, mediaId, season, episode }),
-    [mediaType, mediaId, season, episode]
-  );
-  const source = sources.find((s) => s.id === sourceId) || sources[0];
+  // As URLs dos players só existem no servidor: buscamos via API, que valida o token de admin.
+  const [sources, setSources] = useState<PlayerSource[]>([]);
+  const [sourcesError, setSourcesError] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated || !isAdmin) return;
+    let cancelled = false;
+    const token = localStorage.getItem("auth_token") || "";
+    const qs = new URLSearchParams({
+      type: mediaType,
+      id: mediaId,
+      season: String(season),
+      episode: String(episode),
+    });
+
+    fetch(`/api/player-sources?${qs}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((data) => {
+        if (cancelled) return;
+        setSources(data.sources || []);
+        setSourcesError(false);
+      })
+      .catch(() => {
+        if (!cancelled) setSourcesError(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, isAdmin, mediaType, mediaId, season, episode]);
+
+  const source: PlayerSource | undefined =
+    sources.find((s) => s.id === sourceId) || sources[0];
 
   if (isLoading || !isAuthenticated || !isAdmin) {
     return (
@@ -208,6 +239,17 @@ export default function WatchPlayer({
                     <Play className="w-8 h-8 fill-black ml-1" />
                   </div>
                 </button>
+              ) : !source ? (
+                <div className="absolute inset-0 flex items-center justify-center gap-2 text-xs text-neutral-400">
+                  {sourcesError ? (
+                    "Não foi possível carregar o player."
+                  ) : (
+                    <>
+                      <Loader2 className="w-4 h-4 text-red-500 animate-spin" />
+                      Carregando player...
+                    </>
+                  )}
+                </div>
               ) : (
                 <iframe
                   key={source.url}
@@ -234,7 +276,7 @@ export default function WatchPlayer({
                       setStarted(true);
                     }}
                     className={`h-8 px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer leading-none ${
-                      source.id === s.id
+                      source?.id === s.id
                         ? "bg-white text-black"
                         : "bg-white/[0.04] border border-white/10 text-neutral-300 hover:text-white hover:bg-white/[0.08]"
                     }`}

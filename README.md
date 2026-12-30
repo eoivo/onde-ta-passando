@@ -159,6 +159,8 @@ npm run dev
 | `NEXT_PUBLIC_API_URL` | Express backend URL (e.g. `http://localhost:3001/api`) |
 | `TMDB_API_KEY` | TMDB v4 Read Access Token |
 | `WATCHMODE_API_KEY` | Watchmode API key |
+| `PLAYER_{1..3}_MOVIE` | Embed URL template for movies, server-side only (placeholder `{id}` = TMDB ID). Optional |
+| `PLAYER_{1..3}_TV` | Embed URL template for TV shows, server-side only (placeholders `{id}`, `{season}`, `{episode}`). Optional |
 
 > `TMDB_API_KEY` and `WATCHMODE_API_KEY` are intentionally **not** prefixed with `NEXT_PUBLIC_`. They are only accessed by Next.js server-side proxy routes and are never included in the client bundle.
 

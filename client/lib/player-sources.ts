@@ -1,3 +1,10 @@
+// MÓDULO APENAS DE SERVIDOR.
+// Importar somente em rotas de API / Server Components. No cliente, use apenas `import type`.
+//
+// Os endereços dos players ficam em variáveis de ambiente SEM o prefixo NEXT_PUBLIC_
+// (client/.env.local e painel da Vercel), então nunca vão para o bundle do navegador.
+// Cada template aceita os placeholders {id}, {season} e {episode}.
+
 export interface PlayerSource {
   id: string;
   label: string;
@@ -11,37 +18,45 @@ interface ResolveSourcesParams {
   mediaId: string; // ID do TMDB
   season?: number;
   episode?: number;
-  videos?: any[];
 }
 
-interface EmbedProvider {
+interface PlayerProvider {
   id: string;
   label: string;
-  movieUrl: (id: string) => string;
-  tvUrl: (id: string, season: number, episode: number) => string;
+  movieTemplate?: string;
+  tvTemplate?: string;
 }
 
-// Todos os provedores abaixo usam o ID do TMDB.
-const PROVIDERS: EmbedProvider[] = [
+const PROVIDERS: PlayerProvider[] = [
   {
     id: "player-1",
     label: "Player 1",
-    movieUrl: (id) => `https://player-1.invalid/filme/${id}`,
-    tvUrl: (id, s, e) => `https://player-1.invalid/serie/${id}/${s}/${e}`,
+    movieTemplate: process.env.PLAYER_1_MOVIE,
+    tvTemplate: process.env.PLAYER_1_TV,
   },
   {
     id: "player-2",
     label: "Player 2",
-    movieUrl: (id) => `https://player-2.invalid/filme/${id}`,
-    tvUrl: (id, s, e) => `https://player-2.invalid/serie/${id}/${s}/${e}`,
+    movieTemplate: process.env.PLAYER_2_MOVIE,
+    tvTemplate: process.env.PLAYER_2_TV,
   },
   {
     id: "player-3",
     label: "Player 3",
-    movieUrl: (id) => `https://player-3.invalid/filme/${id}`,
-    tvUrl: (id, s, e) => `https://player-3.invalid/serie/${id}/${s}/${e}`,
+    movieTemplate: process.env.PLAYER_3_MOVIE,
+    tvTemplate: process.env.PLAYER_3_TV,
   },
 ];
+
+function fillTemplate(
+  template: string,
+  values: { id: string; season: number; episode: number }
+) {
+  return template
+    .replace("{id}", values.id)
+    .replace("{season}", String(values.season))
+    .replace("{episode}", String(values.episode));
+}
 
 export function resolveAuthorizedSources({
   mediaType,
@@ -49,14 +64,23 @@ export function resolveAuthorizedSources({
   season = 1,
   episode = 1,
 }: ResolveSourcesParams): PlayerSource[] {
-  return PROVIDERS.map((p) => ({
-    id: p.id,
-    label: p.label,
-    description:
-      mediaType === "tv"
-        ? `Embed ${p.label} (T${season} · E${String(episode).padStart(2, "0")})`
-        : `Embed ${p.label}`,
-    type: "iframe" as const,
-    url: mediaType === "movie" ? p.movieUrl(mediaId) : p.tvUrl(mediaId, season, episode),
-  }));
+  const values = { id: mediaId, season, episode };
+
+  return PROVIDERS.flatMap((p) => {
+    const template = mediaType === "movie" ? p.movieTemplate : p.tvTemplate;
+    if (!template) return []; // provedor não configurado no ambiente
+
+    return [
+      {
+        id: p.id,
+        label: p.label,
+        description:
+          mediaType === "tv"
+            ? `${p.label} (T${season} · E${String(episode).padStart(2, "0")})`
+            : p.label,
+        type: "iframe" as const,
+        url: fillTemplate(template, values),
+      },
+    ];
+  });
 }
