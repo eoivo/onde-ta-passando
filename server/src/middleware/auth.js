@@ -22,6 +22,14 @@ exports.protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     req.user = await User.findById(decoded.id);
+
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Não autorizado para acessar esta rota",
+      });
+    }
+
     next();
   } catch (err) {
     return res.status(401).json({

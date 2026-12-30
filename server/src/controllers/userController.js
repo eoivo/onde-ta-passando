@@ -9,6 +9,16 @@ exports.updateProfile = async (req, res) => {
   try {
     const { name, email } = req.body;
 
+    if (
+      (name !== undefined && typeof name !== "string") ||
+      (email !== undefined && typeof email !== "string")
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Dados inválidos",
+      });
+    }
+
     if (email) {
       const existingUser = await User.findOne({ email });
       if (existingUser && existingUser._id.toString() !== req.user.id) {

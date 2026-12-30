@@ -32,6 +32,20 @@ exports.register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !name.trim() ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Por favor, forneça nome, email e senha válidos",
+      });
+    }
+
     // Validar senha forte
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.isValid) {
@@ -87,7 +101,12 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
         message: "Por favor, forneça um email e senha",
@@ -157,7 +176,7 @@ exports.forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
 
-    if (!email) {
+    if (typeof email !== "string" || !email) {
       return res.status(400).json({
         success: false,
         message: "Por favor, forneça um email",
@@ -205,7 +224,7 @@ exports.resetPassword = async (req, res) => {
     const { password } = req.body;
     const resetToken = req.params.resettoken;
 
-    if (!password) {
+    if (typeof password !== "string" || !password) {
       return res.status(400).json({
         success: false,
         message: "Por favor, forneça uma nova senha",
@@ -276,7 +295,12 @@ exports.updatePassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
 
-    if (!currentPassword || !newPassword) {
+    if (
+      typeof currentPassword !== "string" ||
+      typeof newPassword !== "string" ||
+      !currentPassword ||
+      !newPassword
+    ) {
       return res.status(400).json({
         success: false,
         message: "Por favor, forneça a senha atual e a nova senha",
